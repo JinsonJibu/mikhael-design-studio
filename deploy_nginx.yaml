@@ -1,0 +1,27 @@
+---
+- name: Deploy Mikhael Website with Ansible
+  hosts: webservers  # Assumes a group defined in your Ansible inventory
+  become: yes
+  tasks:
+    - name: Install Nginx (if not present)
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: yes
+      # Note: Change 'apt' to 'yum' or 'dnf' if your target server uses RHEL/CentOS
+
+    - name: Ensure Nginx is running and enabled at boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Copy index.html to Nginx web root
+      ansible.builtin.copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: '0644'
+        backup: yes
+      # Note: /var/www/html is the default Nginx web root on Debian/Ubuntu
